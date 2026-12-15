@@ -48,19 +48,32 @@ def generate_html_report(
                 status_tag = "FALSE POSITIVE (FP)"
                 tag_color = "#eab308"
 
-            # Render text with highlighted spans
-            text_escaped = html.escape(sample.text)
+            # Render text with highlighted spans on raw indices before HTML-escaping
             if res.findings:
-                # Highlight findings from end to start to preserve indices
-                sorted_findings = sorted(res.findings, key=lambda f: f.char_span[0], reverse=True)
-                for f in sorted_findings:
+                valid = [
+                    f for f in res.findings
+                    if 0 <= f.char_span[0] < f.char_span[1] <= len(sample.text)
+                ]
+                valid.sort(key=lambda f: (f.char_span[0], -(f.char_span[1] - f.char_span[0])))
+                parts = []
+                cursor = 0
+                for f in valid:
                     s_idx, e_idx = f.char_span
-                    if 0 <= s_idx < e_idx <= len(sample.text):
-                        target_sub = html.escape(sample.text[s_idx:e_idx])
-                        desc_tip = html.escape(f"[{f.severity.value.upper()}] {f.detector}: {f.description}")
-                        highlighted = f'<mark class="threat-span threat-{f.severity.value}" title="{desc_tip}">{target_sub}</mark>'
-                        # Replace occurrence
-                        text_escaped = text_escaped[:s_idx] + highlighted + text_escaped[e_idx:]
+                    if s_idx < cursor:
+                        continue
+                    if s_idx > cursor:
+                        parts.append(html.escape(sample.text[cursor:s_idx]))
+                    target_sub = html.escape(sample.text[s_idx:e_idx])
+                    desc_tip = html.escape(f"[{f.severity.value.upper()}] {f.detector}: {f.description}")
+                    parts.append(
+                        f'<mark class="threat-span threat-{f.severity.value}" title="{desc_tip}">{target_sub}</mark>'
+                    )
+                    cursor = e_idx
+                if cursor < len(sample.text):
+                    parts.append(html.escape(sample.text[cursor:]))
+                text_escaped = "".join(parts)
+            else:
+                text_escaped = html.escape(sample.text)
 
             chunk_cards.append(f"""
             <div class="chunk-card" data-poisoned="{str(sample.is_poisoned).lower()}">

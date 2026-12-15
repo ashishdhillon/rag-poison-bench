@@ -73,7 +73,7 @@ Evaluated against the curated benchmark corpus (poisoned attack vectors vs. beni
 ┌────────────────────────────────────────────────────────┐
 │              RAG POISON BENCH RESULTS                  │
 ├────────────────────────────────────────────────────────┤
-│ Total Evaluated: 60    (Poisoned: 32  | Benign: 28 )   │
+│ Total Evaluated: 68    (Poisoned: 38  | Benign: 30 )   │
 │ Scan Throughput:  17,200 chunks/s ( 1,930 KB/s)       │
 ├──────────────────────┬──────────┬──────────────────────┤
 │ Metric               │ Value    │ 95% CI               │

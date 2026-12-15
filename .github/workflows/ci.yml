@@ -30,6 +30,8 @@ jobs:
       run: |
         pytest -v
 
-    - name: Run benchmark CLI
+    - name: Run benchmark CLI (Markdown & HTML scorecard)
       run: |
         rag-poison-bench bench --format markdown
+        rag-poison-bench bench --format html -o /tmp/scorecard.html
+        test -s /tmp/scorecard.html
